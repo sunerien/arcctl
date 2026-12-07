@@ -43,7 +43,7 @@ def operation_lock(home: Path):
         try:
             fcntl.flock(file, fcntl.LOCK_EX | fcntl.LOCK_NB)
         except BlockingIOError as exc:
-            raise StoreError("Another codex-kit operation is running.") from exc
+            raise StoreError("Another nookit operation is running.") from exc
         try:
             yield
         finally:

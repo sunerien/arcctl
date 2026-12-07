@@ -1,6 +1,6 @@
 # 归档聊天清理实现计划
 
-本次交付可安装的 Python CLI，命令名为 `codex-kit`。依据本次会话需求，按归档时间批量清理聊天，提供列表、统计、预览、备份与恢复。默认使用 `CODEX_HOME`，并允许显式指定目录。使用 Python 标准库读取 SQLite，调用官方 `codex delete --force UUID` 完成删除。
+本次交付可安装的 Python CLI，命令名为 `nookit`，发行包名为 `nookit-cli`。依据本次会话需求，按归档时间批量清理聊天，提供列表、统计、预览、备份与恢复。默认使用 `CODEX_HOME`，并允许显式指定目录。使用 Python 标准库读取 SQLite，调用官方 `codex delete --force UUID` 完成删除。
 
 ## 验收与任务
 

@@ -1,4 +1,4 @@
-# codex-kit
+# nookit
 
 Codex 本地聊天管理 CLI，按归档时间批量清理聊天，提供预览、备份和恢复。
 
@@ -9,9 +9,8 @@ Codex 本地聊天管理 CLI，按归档时间批量清理聊天，提供预览�
 在仓库目录执行安装，再查看归档超过 30 天的聊天。
 
 ```bash
-python3 -m venv .venv
-.venv/bin/python -m pip install -e .
-.venv/bin/codex-kit prune --days 30 --dry-run
+uv tool install nookit-cli
+nookit prune --days 30 --dry-run
 ```
 
 也可以直接从源码运行。
@@ -24,10 +23,10 @@ python3 -m codex_kit prune --days 30 --dry-run
 ## 查看聊天与占用
 
 ```bash
-codex-kit list
-codex-kit list --days 30
-codex-kit list --all
-codex-kit stats
+nookit list
+nookit list --days 30
+nookit list --all
+nookit stats
 ```
 
 `list` 默认显示归档聊天。`stats` 展示活动、归档聊天数量、会话文件大小、默认备份目录占用，以及缺文件或归档时间缺失的数量。大小统计限于数据库中可识别的会话文件。
@@ -35,29 +34,29 @@ codex-kit stats
 数据目录按 `--home`、`CODEX_HOME`、`~/.codex` 的顺序确定。`--home` 和 `--json` 可以放在子命令之前或之后。
 
 ```bash
-codex-kit --home /path/to/codex list --json
-codex-kit stats --json
+nookit --home /path/to/codex list --json
+nookit stats --json
 ```
 
 ## 清理归档聊天
 
 ```bash
-codex-kit prune --days 30 --dry-run
-codex-kit prune --days 30
+nookit prune --days 30 --dry-run
+nookit prune --days 30
 ```
 
 第一条生成只读预览。第二条显示清单，要求输入 `yes`，完成备份后调用官方 `codex delete --force UUID`。需要在脚本中执行时，显式传入 `--yes`。
 
 ```bash
-codex-kit prune --days 90 --yes --json
-codex-kit prune --days 30 --backup-dir /Volumes/Backup/codex-kit
+nookit prune --days 90 --yes --json
+nookit prune --days 30 --backup-dir /Volumes/Backup/codex-kit
 ```
 
-需要直接删除时，使用 `--no-backup`。执行时仍会显示清单并要求输入 `yes`，这个模式删除的聊天无法通过 codex-kit 恢复。`--no-backup` 和 `--backup-dir` 互斥。
+需要直接删除时，使用 `--no-backup`。执行时仍会显示清单并要求输入 `yes`，这个模式删除的聊天无法通过 nookit 恢复。`--no-backup` 和 `--backup-dir` 互斥。
 
 ```bash
-codex-kit prune --days 30 --no-backup
-codex-kit prune --days 30 --no-backup --dry-run
+nookit prune --days 30 --no-backup
+nookit prune --days 30 --no-backup --dry-run
 ```
 
 `--days 30` 表示归档时间严格早于运行时刻前 30 × 24 小时。`prune` 始终筛选归档聊天，`--archived` 可以显式传入。
@@ -71,8 +70,8 @@ codex-kit prune --days 30 --no-backup --dry-run
 默认备份位于 `$CODEX_HOME/codex-kit/backups/<批次ID>/`。清理结束会打印完整路径，JSON 输出包含 `backup`。恢复时使用该批次目录。
 
 ```bash
-codex-kit restore /absolute/path/to/batch
-codex-kit restore /absolute/path/to/batch --yes
+nookit restore /absolute/path/to/batch
+nookit restore /absolute/path/to/batch --yes
 ```
 
 恢复前退出 Codex 桌面版和相关 CLI 进程。恢复只合并该批次涉及的聊天行、父子关系、关联状态、会话文件和名称索引。已存在且内容不同的记录会报冲突，相同记录可以重复恢复。中断后可以重新执行相同恢复命令。多个数据库逐库提交，整个恢复过程可能部分完成，操作日志记录当前状态。
@@ -85,7 +84,7 @@ codex-kit restore /absolute/path/to/batch --yes
 
 官方会话存储属于内部格式。删除前会检测官方 CLI 是否提供 `delete --force`。未知状态数据库版本或缺少父子关系表时会报错。预览无需启动 Codex。`--codex /path/to/codex` 可以指定官方可执行文件。
 
-`codex-kit` 锁只协调自身的并发操作。它与其他 Codex 进程之间没有跨进程事务，检查完成与官方删除之间仍存在竞争窗口。批量清理前退出其他 Codex 进程，可以减少状态变化。工具会固定官方命令的本地 SQLite 目录为所选 `--home`。
+`nookit` 锁只协调自身的并发操作。它与其他 Codex 进程之间没有跨进程事务，检查完成与官方删除之间仍存在竞争窗口。批量清理前退出其他 Codex 进程，可以减少状态变化。工具会固定官方命令的本地 SQLite 目录为所选 `--home`。
 
 退出码 `0` 表示命令成功，`2` 表示输入、兼容性或操作失败，`130` 表示中断。JSON 模式下操作错误写入标准错误的 `error` 字段。参数语法错误沿用 argparse 输出。
 
