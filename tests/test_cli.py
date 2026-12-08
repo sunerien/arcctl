@@ -17,6 +17,14 @@ class CLITests(StoreFixture):
         self.assertEqual(0, result.returncode, result.stderr)
         self.assertIn("prune", result.stdout)
 
+    def test_short_command_name_is_used_in_help_and_version(self):
+        result = self.cli("--help")
+        self.assertIn("usage: nookit", result.stdout)
+
+        result = self.cli("--version")
+        self.assertEqual(0, result.returncode, result.stderr)
+        self.assertTrue(result.stdout.startswith("nookit "))
+
     def test_preview_is_read_only(self):
         tid = self.thread(age=400)
         before = {p.relative_to(self.home): p.read_bytes() for p in self.home.rglob("*") if p.is_file()}

@@ -23,8 +23,8 @@ def common_options(parser, *, defaults: bool = False):
 
 
 def parser() -> argparse.ArgumentParser:
-    root = argparse.ArgumentParser(prog="codex-kit", description="Manage and prune locally archived Codex chats.")
-    root.add_argument("--version", action="version", version=f"codex-kit {__version__}")
+    root = argparse.ArgumentParser(prog="nookit", description="Manage and prune locally archived Codex chats.")
+    root.add_argument("--version", action="version", version=f"nookit {__version__}")
     common_options(root, defaults=True)
     commands = root.add_subparsers(dest="command", required=True)
     listing = commands.add_parser("list", help="List archived chats")
@@ -105,13 +105,13 @@ def run(args) -> dict:
             print_threads(plan.threads)
             print(f"\nSelected {len(plan.threads)} chats, {human_size(result['rollout_bytes'])} of rollouts.")
             if args.no_backup:
-                print("No backup will be created. Deleted chats cannot be restored by codex-kit.")
+                print("No backup will be created. Deleted chats cannot be restored by nookit.")
             else:
                 print("Backups retain a copy of deleted data and consume additional space.")
             for item in plan.skipped:
                 print(f"Skipped {item['id']}  {item['reason']}")
         if not args.dry_run and plan.threads:
-            mode = "without backup; codex-kit cannot restore them" if args.no_backup else "after backing them up"
+            mode = "without backup; nookit cannot restore them" if args.no_backup else "after backing them up"
             confirm(args, f"Permanently delete these {len(plan.threads)} chats {mode}?")
             result.update(execute(store, plan, backup_dir=args.backup_dir, codex=args.codex, backup=not args.no_backup))
             if not args.json:
