@@ -6,18 +6,18 @@ Codex 本地聊天管理 CLI，按归档时间批量清理聊天，提供预览�
 
 ## 安装与预览
 
-在仓库目录执行安装，再查看归档超过 30 天的聊天。
+在仓库目录安装当前源码，再查看归档超过 30 天的聊天。
 
 ```bash
-uv tool install nookit-cli
+uv tool install --python 3.11 .
 nookit prune --days 30 --dry-run
 ```
 
 也可以直接从源码运行。
 
 ```bash
-python3 -m codex_kit --help
-python3 -m codex_kit prune --days 30 --dry-run
+uv run python -m nookit --help
+uv run python -m nookit prune --days 30 --dry-run
 ```
 
 ## 查看聊天与占用
@@ -49,7 +49,7 @@ nookit prune --days 30
 
 ```bash
 nookit prune --days 90 --yes --json
-nookit prune --days 30 --backup-dir /Volumes/Backup/codex-kit
+nookit prune --days 30 --backup-dir /Volumes/Backup/nookit
 ```
 
 需要直接删除时，使用 `--no-backup`。执行时仍会显示清单并要求输入 `yes`，这个模式删除的聊天无法通过 nookit 恢复。`--no-backup` 和 `--backup-dir` 互斥。
@@ -67,7 +67,7 @@ nookit prune --days 30 --no-backup --dry-run
 
 ## 备份与恢复
 
-默认备份位于 `$CODEX_HOME/codex-kit/backups/<批次ID>/`。清理结束会打印完整路径，JSON 输出包含 `backup`。恢复时使用该批次目录。
+默认备份位于 `$CODEX_HOME/nookit/backups/<批次ID>/`。清理结束会打印完整路径，JSON 输出包含 `backup`。恢复时使用该批次目录。旧版本创建的备份仍可通过其完整批次路径恢复。
 
 ```bash
 nookit restore /absolute/path/to/batch
@@ -91,8 +91,8 @@ nookit restore /absolute/path/to/batch --yes
 ## 开发验证
 
 ```bash
-python3 -m unittest discover -v
-CODEX_KIT_NATIVE_TEST=1 python3 -m unittest discover -v
+uv run python -m unittest discover -v
+NOOKIT_NATIVE_TEST=1 uv run python -m unittest discover -v
 ```
 
 第一条运行隔离数据库测试。第二条额外使用已安装的 Codex 创建临时数据库和合成父子聊天，验证真正的官方删除与恢复。原生集成使用独立 `CODEX_HOME`。

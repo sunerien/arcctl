@@ -5,7 +5,7 @@ import unittest
 import uuid
 from pathlib import Path
 
-from codex_kit.storage import Store, StoreError
+from nookit.storage import Store, StoreError
 
 NOW = 1_800_000_000
 DAY = 86400

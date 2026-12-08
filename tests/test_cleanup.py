@@ -5,8 +5,8 @@ import tempfile
 from pathlib import Path
 from unittest.mock import patch
 
-from codex_kit.cleanup import digest, execute, restore
-from codex_kit.storage import Store, StoreError
+from nookit.cleanup import digest, execute, restore
+from nookit.storage import Store, StoreError
 from tests.test_storage import NOW, StoreFixture
 
 
@@ -26,8 +26,8 @@ class CleanupTests(StoreFixture):
         return CompletedProcess(args, 0, "Deleted", "")
 
     def run_plan(self, plan, **kwargs):
-        with patch("codex_kit.cleanup.check_codex", return_value="codex-cli 0.146.0"), \
-             patch("codex_kit.cleanup.subprocess.run", side_effect=self.native_delete):
+        with patch("nookit.cleanup.check_codex", return_value="codex-cli 0.146.0"), \
+             patch("nookit.cleanup.subprocess.run", side_effect=self.native_delete):
             return execute(Store(self.home), plan, backup_dir=self.home.parent / "backups", **kwargs)
 
     def test_backup_delete_restore_preserves_unrelated_new_chats(self):
@@ -93,8 +93,8 @@ class CleanupTests(StoreFixture):
                 conn.execute("DELETE FROM queued_items WHERE thread_id=?", (tid,))
             return result
 
-        with patch("codex_kit.cleanup.check_codex", return_value="codex-cli 0.163.0"), \
-             patch("codex_kit.cleanup.subprocess.run", side_effect=delete_chat_and_queue):
+        with patch("nookit.cleanup.check_codex", return_value="codex-cli 0.163.0"), \
+             patch("nookit.cleanup.subprocess.run", side_effect=delete_chat_and_queue):
             result = execute(Store(self.home), Store(self.home).plan(30, now=NOW))
 
         with closing(sqlite3.connect(queue_db)) as conn:
@@ -128,9 +128,9 @@ class CleanupTests(StoreFixture):
         for _ in range(10):
             self.thread()
         plan = Store(self.home).plan(30, now=NOW)
-        with patch("codex_kit.cleanup.check_codex", return_value="codex-cli 0.146.0"), \
-             patch("codex_kit.cleanup.subprocess.run", side_effect=self.native_delete), \
-             patch("codex_kit.cleanup.digest", wraps=digest) as digest_mock:
+        with patch("nookit.cleanup.check_codex", return_value="codex-cli 0.146.0"), \
+             patch("nookit.cleanup.subprocess.run", side_effect=self.native_delete), \
+             patch("nookit.cleanup.digest", wraps=digest) as digest_mock:
             execute(Store(self.home), plan, backup=False)
 
         self.assertEqual(20, digest_mock.call_count)
@@ -157,8 +157,8 @@ class CleanupTests(StoreFixture):
         from subprocess import CompletedProcess
         tid = self.thread()
         plan = Store(self.home).plan(30, now=NOW)
-        with patch("codex_kit.cleanup.check_codex", return_value="codex-cli 0.146.0"), \
-             patch("codex_kit.cleanup.subprocess.run", return_value=CompletedProcess([], 1, "", "blocked by fork history")):
+        with patch("nookit.cleanup.check_codex", return_value="codex-cli 0.146.0"), \
+             patch("nookit.cleanup.subprocess.run", return_value=CompletedProcess([], 1, "", "blocked by fork history")):
             with self.assertRaises(StoreError) as caught:
                 execute(Store(self.home), plan, backup_dir=self.home.parent / "backups")
         self.assertIn("blocked by fork history", str(caught.exception))
@@ -187,8 +187,8 @@ class CleanupTests(StoreFixture):
     def test_process_success_without_actual_deletion_is_failure(self):
         from subprocess import CompletedProcess
         self.thread()
-        with patch("codex_kit.cleanup.check_codex", return_value="codex-cli 0.146.0"), \
-             patch("codex_kit.cleanup.subprocess.run", return_value=CompletedProcess([], 0, "ok", "")):
+        with patch("nookit.cleanup.check_codex", return_value="codex-cli 0.146.0"), \
+             patch("nookit.cleanup.subprocess.run", return_value=CompletedProcess([], 0, "ok", "")):
             with self.assertRaises(StoreError):
                 execute(Store(self.home), Store(self.home).plan(30, now=NOW), backup_dir=self.home.parent / "backups")
 
@@ -205,8 +205,8 @@ class CleanupTests(StoreFixture):
                 return self.native_delete(args, **kwargs)
             return CompletedProcess(args, 1, "", "second failed")
 
-        with patch("codex_kit.cleanup.check_codex", return_value="codex-cli 0.146.0"), \
-             patch("codex_kit.cleanup.subprocess.run", side_effect=delete_or_fail):
+        with patch("nookit.cleanup.check_codex", return_value="codex-cli 0.146.0"), \
+             patch("nookit.cleanup.subprocess.run", side_effect=delete_or_fail):
             with self.assertRaises(StoreError):
                 execute(Store(self.home), plan, backup_dir=self.home.parent / "backups")
         manifest = next((self.home.parent / "backups").glob("*/manifest.json"))
@@ -215,7 +215,7 @@ class CleanupTests(StoreFixture):
         self.assertEqual({first, second}, set(Store(self.home).read()[0]))
 
     def test_content_changed_after_backup_aborts(self):
-        from codex_kit.cleanup import create_backup
+        from nookit.cleanup import create_backup
         self.thread()
         plan = Store(self.home).plan(30, now=NOW)
 
@@ -224,9 +224,9 @@ class CleanupTests(StoreFixture):
             plan.threads[0].files[0].write_text("changed after backup")
             return batch, data
 
-        with patch("codex_kit.cleanup.check_codex", return_value="codex-cli 0.146.0"), \
-             patch("codex_kit.cleanup.create_backup", side_effect=backup_and_change), \
-             patch("codex_kit.cleanup.subprocess.run") as runner:
+        with patch("nookit.cleanup.check_codex", return_value="codex-cli 0.146.0"), \
+             patch("nookit.cleanup.create_backup", side_effect=backup_and_change), \
+             patch("nookit.cleanup.subprocess.run") as runner:
             with self.assertRaises(StoreError):
                 execute(Store(self.home), plan, backup_dir=self.home.parent / "backups")
         runner.assert_not_called()
@@ -244,8 +244,8 @@ class CleanupTests(StoreFixture):
                 conn.execute("DELETE FROM thread_items WHERE thread_id=?", (tid,))
             return result
 
-        with patch("codex_kit.cleanup.check_codex", return_value="codex-cli 0.146.0"), \
-             patch("codex_kit.cleanup.subprocess.run", side_effect=delete_with_history):
+        with patch("nookit.cleanup.check_codex", return_value="codex-cli 0.146.0"), \
+             patch("nookit.cleanup.subprocess.run", side_effect=delete_with_history):
             result = execute(Store(self.home), Store(self.home).plan(30, now=NOW), backup_dir=self.home.parent / "backups")
         restore(Store(self.home), result["backup"])
         with closing(sqlite3.connect(history)) as conn:
@@ -270,7 +270,7 @@ class CleanupTests(StoreFixture):
             target.write(b"partial")
             raise OSError("disk full")
 
-        with patch("codex_kit.cleanup.shutil.copyfileobj", side_effect=broken_copy):
+        with patch("nookit.cleanup.shutil.copyfileobj", side_effect=broken_copy):
             with self.assertRaises(OSError):
                 restore(Store(self.home), result["backup"])
         restore(Store(self.home), result["backup"])
@@ -308,7 +308,7 @@ class CleanupTests(StoreFixture):
                 return PartialWriter()
             return handle
 
-        with patch("codex_kit.cleanup.tempfile.NamedTemporaryFile", side_effect=interrupted_named_temporary_file):
+        with patch("nookit.cleanup.tempfile.NamedTemporaryFile", side_effect=interrupted_named_temporary_file):
             with self.assertRaises(OSError):
                 restore(Store(self.home), result["backup"])
 
@@ -341,8 +341,8 @@ class CleanupTests(StoreFixture):
                 conn.execute("DELETE FROM jobs WHERE job_key=?", (tid,))
             return result
 
-        with patch("codex_kit.cleanup.check_codex", return_value="codex-cli 0.146.0"), \
-             patch("codex_kit.cleanup.subprocess.run", side_effect=delete_with_job):
+        with patch("nookit.cleanup.check_codex", return_value="codex-cli 0.146.0"), \
+             patch("nookit.cleanup.subprocess.run", side_effect=delete_with_job):
             result = execute(Store(self.home), Store(self.home).plan(30, now=NOW), backup_dir=self.home.parent / "backups")
         restore(Store(self.home), result["backup"])
         with closing(sqlite3.connect(memory)) as conn:
@@ -352,16 +352,16 @@ class CleanupTests(StoreFixture):
     def test_no_backup_deletes_without_copying_chat_data(self):
         tid = self.thread()
         plan = Store(self.home).plan(30, now=NOW)
-        with patch("codex_kit.cleanup.check_codex", return_value="codex-cli 0.146.0"), \
-             patch("codex_kit.cleanup.create_backup") as backup, \
-             patch("codex_kit.cleanup.subprocess.run", side_effect=self.native_delete):
+        with patch("nookit.cleanup.check_codex", return_value="codex-cli 0.146.0"), \
+             patch("nookit.cleanup.create_backup") as backup, \
+             patch("nookit.cleanup.subprocess.run", side_effect=self.native_delete):
             result = execute(Store(self.home), plan, backup=False)
         backup.assert_not_called()
         self.assertEqual([tid], result["deleted"])
         self.assertIsNone(result["backup"])
         self.assertIsNone(result["batch_id"])
         self.assertEqual({}, Store(self.home).read()[0])
-        self.assertEqual(["operation.lock"], sorted(p.name for p in (self.home / "codex-kit").iterdir()))
+        self.assertEqual(["operation.lock"], sorted(p.name for p in (self.home / "nookit").iterdir()))
 
     def test_no_backup_failure_reports_completed_deletions(self):
         from subprocess import CompletedProcess
@@ -376,8 +376,8 @@ class CleanupTests(StoreFixture):
                 return self.native_delete(args, **kwargs)
             return CompletedProcess(args, 1, "", "second failed")
 
-        with patch("codex_kit.cleanup.check_codex", return_value="codex-cli 0.146.0"), \
-             patch("codex_kit.cleanup.subprocess.run", side_effect=delete_or_fail):
+        with patch("nookit.cleanup.check_codex", return_value="codex-cli 0.146.0"), \
+             patch("nookit.cleanup.subprocess.run", side_effect=delete_or_fail):
             with self.assertRaises(StoreError) as caught:
                 execute(Store(self.home), plan, backup=False)
         self.assertIn(calls[0], str(caught.exception))
@@ -388,7 +388,7 @@ class CleanupTests(StoreFixture):
     def test_no_backup_keeps_success_verification(self):
         from subprocess import CompletedProcess
         self.thread()
-        with patch("codex_kit.cleanup.check_codex", return_value="codex-cli 0.146.0"), \
-             patch("codex_kit.cleanup.subprocess.run", return_value=CompletedProcess([], 0, "ok", "")):
+        with patch("nookit.cleanup.check_codex", return_value="codex-cli 0.146.0"), \
+             patch("nookit.cleanup.subprocess.run", return_value=CompletedProcess([], 0, "ok", "")):
             with self.assertRaises(StoreError):
                 execute(Store(self.home), Store(self.home).plan(30, now=NOW), backup=False)
