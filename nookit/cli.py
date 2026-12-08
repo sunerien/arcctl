@@ -131,7 +131,7 @@ def run(args) -> dict:
             print_threads(chosen)
             print(f"\n{len(chosen)} chats.")
         return {"threads": [thread_data(t) for t in chosen]}
-    backup_dir = store.home / "codex-kit" / "backups"
+    backup_dir = store.home / "nookit" / "backups"
     backup_bytes = sum(p.stat().st_size for p in backup_dir.rglob("*") if p.is_file()) if backup_dir.exists() else 0
     result = {"home": str(store.home), "total": len(threads),
               "archived": sum(t.archived for t in threads.values()),

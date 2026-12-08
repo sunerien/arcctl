@@ -3,7 +3,7 @@ requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "nookit-cli"
+name = "nookit"
 version = "0.1.0"
 description = "Local toolkit for managing Codex workflows and data"
 readme = "README.md"
@@ -16,7 +16,7 @@ classifiers = [
 ]
 
 [project.scripts]
-nookit = "codex_kit.cli:main"
+nookit = "nookit.cli:main"
 
 [tool.setuptools.packages.find]
-include = ["codex_kit*"]
+include = ["nookit*"]

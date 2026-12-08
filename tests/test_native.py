@@ -11,16 +11,16 @@ import tempfile
 import unittest
 import uuid
 
-from codex_kit.cleanup import execute, restore
-from codex_kit.storage import Store
+from nookit.cleanup import execute, restore
+from nookit.storage import Store
 
 
-@unittest.skipUnless(os.environ.get("CODEX_KIT_NATIVE_TEST") == "1", "set CODEX_KIT_NATIVE_TEST=1 for real Codex integration")
+@unittest.skipUnless(os.environ.get("NOOKIT_NATIVE_TEST") == "1", "set NOOKIT_NATIVE_TEST=1 for real Codex integration")
 class NativeIntegrationTests(unittest.TestCase):
     def test_native_parent_child_delete_and_restore(self):
         binary = shutil.which("codex")
         self.assertIsNotNone(binary)
-        with tempfile.TemporaryDirectory(prefix="codex-kit-native-") as temporary:
+        with tempfile.TemporaryDirectory(prefix="nookit-native-") as temporary:
             home = Path(temporary).resolve()
             env = dict(os.environ, CODEX_HOME=str(home))
             # A nonexistent UUID initializes the official schema and deletes no thread.
@@ -57,9 +57,9 @@ class NativeIntegrationTests(unittest.TestCase):
             self.assertEqual(set(ids), set(restored))
             self.assertEqual({ids[1]}, edges[ids[0]])
             self.assertTrue(all(t.files for t in restored.values()))
-            backups = sorted((home / "codex-kit" / "backups").iterdir())
+            backups = sorted((home / "nookit" / "backups").iterdir())
             direct = execute(store, store.plan(30), codex=binary, backup=False)
             self.assertEqual(set(ids), set(direct["deleted"]))
             self.assertIsNone(direct["backup"])
             self.assertEqual({}, store.read()[0])
-            self.assertEqual(backups, sorted((home / "codex-kit" / "backups").iterdir()))
+            self.assertEqual(backups, sorted((home / "nookit" / "backups").iterdir()))

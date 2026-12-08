@@ -37,7 +37,7 @@ def write_json(path: Path, value: dict) -> None:
 
 @contextmanager
 def operation_lock(home: Path):
-    directory = home / "codex-kit"
+    directory = home / "nookit"
     directory.mkdir(mode=0o700, exist_ok=True)
     with (directory / "operation.lock").open("a") as file:
         try:
@@ -139,7 +139,7 @@ def execute(store: Store, plan: Plan, *, backup_dir: Path | None = None,
         validate_plan(store, plan, {t.id for t in plan.threads})
         batch = None
         if backup:
-            batch, data = create_backup(store, plan, backup_dir or store.home / "codex-kit" / "backups", version)
+            batch, data = create_backup(store, plan, backup_dir or store.home / "nookit" / "backups", version)
         else:
             data = {
                 "threads": [thread.id for thread in plan.threads], "deleted": [], "batch_id": None,
@@ -312,7 +312,7 @@ def restore(store: Store, backup: str) -> dict:
             if not target.exists():
                 temporary = None
                 try:
-                    with tempfile.NamedTemporaryFile(dir=target.parent, prefix=".codex-kit-", delete=False) as file:
+                    with tempfile.NamedTemporaryFile(dir=target.parent, prefix=".nookit-", delete=False) as file:
                         temporary = Path(file.name)
                         with source.open("rb") as original:
                             shutil.copyfileobj(original, file)

@@ -9,7 +9,7 @@ from tests.test_storage import StoreFixture
 
 class CLITests(StoreFixture):
     def cli(self, *args):
-        return subprocess.run([sys.executable, "-m", "codex_kit", "--home", str(self.home), *args],
+        return subprocess.run([sys.executable, "-m", "nookit", "--home", str(self.home), *args],
                               stdin=subprocess.DEVNULL, capture_output=True, text=True)
 
     def test_help_entrypoint(self):
@@ -40,7 +40,7 @@ class CLITests(StoreFixture):
         result = self.cli("prune", "--days", "30")
         self.assertNotEqual(0, result.returncode)
         self.assertIn("--yes", result.stderr)
-        self.assertFalse((self.home / "codex-kit").exists())
+        self.assertFalse((self.home / "nookit").exists())
 
     def test_list_defaults_to_archived_and_stats_counts_both(self):
         archived = self.thread()
@@ -61,7 +61,7 @@ class CLITests(StoreFixture):
         self.assertNotIn("Traceback", result.stderr)
 
     def test_home_option_after_subcommand(self):
-        result = subprocess.run([sys.executable, "-m", "codex_kit", "list", "--home", str(self.home), "--json"],
+        result = subprocess.run([sys.executable, "-m", "nookit", "list", "--home", str(self.home), "--json"],
                                 capture_output=True, text=True)
         self.assertEqual(0, result.returncode, result.stderr)
 
@@ -75,7 +75,7 @@ class CLITests(StoreFixture):
         result = self.cli("prune", "--days", "30", "--no-backup", "--dry-run", "--json")
         self.assertEqual(0, result.returncode, result.stderr)
         self.assertFalse(json.loads(result.stdout)["backup_enabled"])
-        self.assertFalse((self.home / "codex-kit").exists())
+        self.assertFalse((self.home / "nookit").exists())
 
     def test_no_backup_still_requires_confirmation(self):
         self.thread(age=400)
@@ -83,7 +83,7 @@ class CLITests(StoreFixture):
         self.assertEqual(2, result.returncode)
         self.assertIn("--yes", result.stderr)
         self.assertIn("cannot be restored", result.stdout)
-        self.assertFalse((self.home / "codex-kit").exists())
+        self.assertFalse((self.home / "nookit").exists())
 
     def test_no_backup_conflicts_with_backup_directory(self):
         result = self.cli("prune", "--days", "30", "--no-backup", "--backup-dir", str(self.home / "backups"))
